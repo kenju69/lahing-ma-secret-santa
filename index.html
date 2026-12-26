@@ -441,27 +441,17 @@
 
     <!-- Firebase SDK & Application Logic -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
         // ==========================================
-        // 1. INITIALIZATION & CONFIG
+        // 1. INITIALIZATION & STORAGE CONFIG
         // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // Firestore Document Reference (Rule 1: Strict Public Path)
-        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'exchange_gift', 'current_event');
-
-        // Default Admin PIN
+        const STORAGE_KEY = 'lahing_ma_exchange_gift_v1';
         const ADMIN_PIN = '1234';
-
-        // Default Sample Filipino Names
         const DEFAULT_NAMES = ['Eric', 'Nel', 'Jobert', 'Jurie', 'Mark'];
+
+        // Optional Firebase references (only activated if valid global config exists)
+        let db = null;
+        let stateDocRef = null;
+        let usingFirebase = false;
 
         // Local App State
         let currentUser = null;
@@ -474,6 +464,7 @@
         let lastRevealedText = '';
         let showPairings = false;
         let unsubscribe = null;
+        let uiBound = false;
 
         // ==========================================
         // 2. UI HELPERS
@@ -482,17 +473,16 @@
 
         function showToast(message, type = 'success') {
             const container = $('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const colors = type === 'error'
                 ? 'bg-crimson-700 text-white'
-                : type === 'info'
-                    ? 'bg-pine-800 text-white'
-                    : 'bg-pine-800 text-white';
-            
+                : 'bg-pine-800 text-white';
+
             toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
             toast.innerHTML = `<span>${message}</span>`;
             container.appendChild(toast);
-            
+
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
             });
@@ -505,12 +495,14 @@
 
         function openModal(modalId) {
             const m = $(modalId);
+            if (!m) return;
             m.classList.remove('hidden');
             m.classList.add('flex');
         }
 
         function closeModal(modalId) {
             const m = $(modalId);
+            if (!m) return;
             m.classList.add('hidden');
             m.classList.remove('flex');
         }
@@ -519,14 +511,24 @@
             return 'p_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
         }
 
+        function safeRefreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn("Lucide icon refresh skipped:", e);
+            }
+        }
+
         // ==========================================
         // 3. DERANGEMENT ALGORITHM (NO SELF, NO DUPE, NO DEADLOCK)
         // ==========================================
         function createDerangement(ids) {
-            if (ids.length < 2) return null;
+            if (!ids || ids.length < 2) return null;
             let receivers = [...ids];
-            let maxAttempts = 500;
-            
+            const maxAttempts = 500;
+
             for (let attempt = 0; attempt < maxAttempts; attempt++) {
                 // Fisher-Yates Shuffle
                 for (let i = receivers.length - 1; i > 0; i--) {
@@ -553,74 +555,159 @@
         }
 
         // ==========================================
-        // 4. FIREBASE SYNC & OPERATIONS
+        // 4. LOCALSTORAGE HYDRATION & PERSISTENCE
         // ==========================================
-        async function saveState(newState) {
-            if (!currentUser) return;
+        function createDefaultState() {
+            const participants = DEFAULT_NAMES.map(name => ({
+                id: generateId(),
+                name,
+                hasDrawn: false,
+                isDrawn: false
+            }));
+            const pairs = createDerangement(participants.map(p => p.id)) || {};
+            return {
+                started: true,
+                participants,
+                pairs
+            };
+        }
+
+        function loadFromLocalStorage() {
             try {
-                await setDoc(stateDocRef, newState);
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.participants)) {
+                        return {
+                            started: Boolean(parsed.started),
+                            participants: parsed.participants,
+                            pairs: parsed.pairs && typeof parsed.pairs === 'object' ? parsed.pairs : {}
+                        };
+                    }
+                }
             } catch (err) {
-                console.error("Save error:", err);
-                showToast("Nagka-error sa pag-save. Subukan ulit.", "error");
+                console.warn("Could not read localStorage:", err);
+            }
+            return null;
+        }
+
+        function saveToLocalStorage(state) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.warn("Could not write to localStorage:", err);
             }
         }
 
-        async function initApp() {
-            lucide.createIcons();
+        async function saveState(newState) {
+            // Always update in-memory state, localStorage, and UI immediately
+            eventState = newState;
+            saveToLocalStorage(newState);
+            renderUI();
+
+            // Optionally mirror to Firebase in the background if active
+            if (usingFirebase && stateDocRef && currentUser) {
+                try {
+                    const { setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    await withTimeout(setDoc(stateDocRef, newState), 2000);
+                } catch (err) {
+                    console.warn("Background Firebase sync skipped:", err);
+                }
+            }
+        }
+
+        function withTimeout(promise, ms) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+            ]);
+        }
+
+        // ==========================================
+        // 5. OPTIONAL BACKGROUND FIREBASE SYNC
+        // ==========================================
+        async function tryConnectFirebase() {
             try {
-                // Rule 3: Auth before queries
+                // Only attempt Firebase if a valid global config is explicitly injected
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                    return;
+                }
+
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+                const [
+                    { initializeApp },
+                    { getAuth, signInAnonymously, signInWithCustomToken },
+                    { getFirestore, doc, getDoc, setDoc, onSnapshot }
+                ] = await withTimeout(Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]), 2000);
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                const auth = getAuth(app);
+                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'exchange_gift', 'current_event');
+
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
+                    await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 2000);
                 } else {
-                    await signInAnonymously(auth);
+                    await withTimeout(signInAnonymously(auth), 2000);
                 }
                 currentUser = auth.currentUser;
+                usingFirebase = true;
 
-                // Check if document exists; if empty, seed with sample Filipino names
-                const snap = await getDoc(stateDocRef);
+                // Seed or sync state without blocking the UI
+                const snap = await withTimeout(getDoc(stateDocRef), 2000);
                 if (!snap.exists()) {
-                    const participants = DEFAULT_NAMES.map(name => ({
-                        id: generateId(),
-                        name,
-                        hasDrawn: false,
-                        isDrawn: false
-                    }));
-                    const pairs = createDerangement(participants.map(p => p.id));
-                    await saveState({
-                        started: true,
-                        participants,
-                        pairs
-                    });
+                    await withTimeout(setDoc(stateDocRef, eventState), 2000);
+                } else {
+                    eventState = snap.data();
+                    saveToLocalStorage(eventState);
+                    renderUI();
                 }
 
-                // Listen for real-time updates
                 unsubscribe = onSnapshot(stateDocRef, (docSnap) => {
                     if (docSnap.exists()) {
                         eventState = docSnap.data();
+                        saveToLocalStorage(eventState);
                         renderUI();
                     }
-                    $('loading-view').classList.add('hidden');
-                    if ($('admin-view').classList.contains('hidden')) {
-                        $('participant-view').classList.remove('hidden');
-                    }
                 }, (error) => {
-                    console.error("Snapshot error:", error);
-                    showToast("Nawalan ng connection sa database.", "error");
+                    console.warn("Firebase snapshot stopped:", error);
+                    usingFirebase = false;
                 });
-
             } catch (err) {
-                console.error("Init error:", err);
-                $('loading-view').innerHTML = `<p class="text-crimson-700 text-sm font-medium">Hindi maka-connect. Pakirefresh ang page.</p>`;
+                // Fail silently and stay seamlessly on localStorage mode
+                usingFirebase = false;
+                console.warn("Running in instant localStorage mode:", err.message || err);
             }
         }
 
         // ==========================================
-        // 5. RENDERING
+        // 6. RENDERING
         // ==========================================
+        function showMainView() {
+            const loadingEl = $('loading-view');
+            if (loadingEl) loadingEl.classList.add('hidden');
+
+            const adminView = $('admin-view');
+            const participantView = $('participant-view');
+            if (adminView && adminView.classList.contains('hidden')) {
+                if (participantView) participantView.classList.remove('hidden');
+            }
+        }
+
         function renderUI() {
+            showMainView();
             renderParticipantView();
             renderAdminView();
-            lucide.createIcons();
+            safeRefreshIcons();
         }
 
         function renderParticipantView() {
@@ -660,7 +747,7 @@
             const select = $('participant-select');
             const prevVal = select.value;
             select.innerHTML = `<option value="">-- Piliin ang pangalan --</option>`;
-            
+
             remaining.forEach(p => {
                 const opt = document.createElement('option');
                 opt.value = p.id;
@@ -670,9 +757,11 @@
 
             if (remaining.some(p => p.id === prevVal)) {
                 select.value = prevVal;
+                selectedGiverId = prevVal;
                 $('btn-draw').disabled = false;
             } else {
                 select.value = '';
+                selectedGiverId = '';
                 $('btn-draw').disabled = true;
             }
         }
@@ -747,93 +836,8 @@
         }
 
         // ==========================================
-        // 6. EVENT HANDLERS
+        // 7. ADMIN & PARTICIPANT HANDLERS
         // ==========================================
-        $('participant-select').addEventListener('change', (e) => {
-            selectedGiverId = e.target.value;
-            $('btn-draw').disabled = !selectedGiverId;
-        });
-
-        $('btn-draw').addEventListener('click', () => {
-            const giver = eventState.participants.find(p => p.id === selectedGiverId);
-            if (!giver) return;
-            $('confirm-name').textContent = giver.name;
-            openModal('modal-confirm');
-        });
-
-        $('btn-confirm-cancel').addEventListener('click', () => {
-            closeModal('modal-confirm');
-        });
-
-        $('btn-confirm-yes').addEventListener('click', async () => {
-            closeModal('modal-confirm');
-            const giver = eventState.participants.find(p => p.id === selectedGiverId);
-            if (!giver || giver.hasDrawn) {
-                showToast("Nakabunot na ang pangalang ito.", "error");
-                return;
-            }
-
-            const receiverId = eventState.pairs[giver.id];
-            const receiver = eventState.participants.find(p => p.id === receiverId);
-            if (!receiver) {
-                showToast("Walang available na mabubunot. Kontakin ang admin.", "error");
-                return;
-            }
-
-            // Show Reveal Modal with Suspense
-            $('reveal-suspense').classList.remove('hidden');
-            $('reveal-final').classList.add('hidden');
-            openModal('modal-reveal');
-
-            // Update state in Firebase immediately
-            const updatedParticipants = eventState.participants.map(p => {
-                if (p.id === giver.id) return { ...p, hasDrawn: true };
-                if (p.id === receiver.id) return { ...p, isDrawn: true };
-                return p;
-            });
-
-            await saveState({
-                ...eventState,
-                participants: updatedParticipants
-            });
-
-            // Smooth suspense delay then reveal
-            setTimeout(() => {
-                $('reveal-suspense').classList.add('hidden');
-                $('revealed-name').textContent = receiver.name;
-                lastRevealedText = `Exchange Gift Result: Ako si ${giver.name} at ang nabunot ko ay si ${receiver.name}! 🎁`;
-                const finalEl = $('reveal-final');
-                finalEl.classList.remove('hidden');
-                finalEl.classList.add('animate-reveal');
-            }, 1300);
-        });
-
-        $('btn-copy-result').addEventListener('click', () => {
-            const temp = document.createElement('textarea');
-            temp.value = lastRevealedText;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            temp.remove();
-            showToast("Na-copy na ang resulta!");
-        });
-
-        $('btn-close-reveal').addEventListener('click', () => {
-            closeModal('modal-reveal');
-            selectedGiverId = '';
-            $('participant-select').value = '';
-            $('btn-draw').disabled = true;
-        });
-
-        // Admin Access & PIN
-        $('btn-open-admin').addEventListener('click', () => {
-            $('input-admin-pin').value = '';
-            openModal('modal-pin');
-            setTimeout(() => $('input-admin-pin').focus(), 100);
-        });
-
-        $('btn-pin-cancel').addEventListener('click', () => closeModal('modal-pin'));
-
         function verifyPin() {
             const pin = $('input-admin-pin').value.trim();
             if (pin === ADMIN_PIN) {
@@ -842,86 +846,13 @@
                 $('admin-view').classList.remove('hidden');
                 showPairings = false;
                 renderAdminView();
-                lucide.createIcons();
+                safeRefreshIcons();
             } else {
                 showToast("Maling PIN. Subukan ulit.", "error");
                 $('input-admin-pin').value = '';
             }
         }
 
-        $('btn-pin-submit').addEventListener('click', verifyPin);
-        $('input-admin-pin').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') verifyPin();
-        });
-
-        $('btn-back-participant').addEventListener('click', () => {
-            $('admin-view').classList.add('hidden');
-            $('participant-view').classList.remove('hidden');
-        });
-
-        // Admin Actions: Add Names
-        $('btn-add-names').addEventListener('click', async () => {
-            const raw = $('input-new-names').value;
-            const names = raw.split(/[\n,]+/)
-                .map(n => n.trim())
-                .filter(n => n.length > 0);
-
-            if (names.length === 0) {
-                showToast("Maglagay muna ng pangalan.", "info");
-                return;
-            }
-
-            const newEntries = names.map(name => ({
-                id: generateId(),
-                name,
-                hasDrawn: false,
-                isDrawn: false
-            }));
-
-            const updatedList = [...eventState.participants, ...newEntries];
-            // If draw already started, reset pairs safely upon adding new participants
-            await saveState({
-                started: false,
-                participants: updatedList.map(p => ({ ...p, hasDrawn: false, isDrawn: false })),
-                pairs: {}
-            });
-
-            $('input-new-names').value = '';
-            showToast(`Naidagdag na ang ${names.length} pangalan. I-click ang "Start / Shuffle".`);
-        });
-
-        // Admin Actions: Shuffle / Start
-        $('btn-shuffle-start').addEventListener('click', async () => {
-            const list = eventState.participants || [];
-            if (list.length < 2) {
-                showToast("Kailangan ng at least 2 kasali.", "error");
-                return;
-            }
-
-            const resetList = list.map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-            const pairs = createDerangement(resetList.map(p => p.id));
-
-            await saveState({
-                started: true,
-                participants: resetList,
-                pairs
-            });
-            showToast("Na-shuffle na! Pwede nang bumunot.");
-        });
-
-        // Admin Actions: Reset All
-        $('btn-reset-all').addEventListener('click', async () => {
-            const resetList = (eventState.participants || []).map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-            const pairs = resetList.length >= 2 ? createDerangement(resetList.map(p => p.id)) : {};
-            await saveState({
-                started: resetList.length >= 2,
-                participants: resetList,
-                pairs
-            });
-            showToast("Na-reset na ang lahat ng bunot.");
-        });
-
-        // Admin Actions: Reset Individual
         async function handleResetIndividual(id) {
             const receiverId = eventState.pairs[id];
             const updatedList = eventState.participants.map(p => {
@@ -936,12 +867,11 @@
             showToast("Na-reset na ang bunot ng kasali.");
         }
 
-        // Admin Actions: Remove Participant
         async function handleRemoveParticipant(id) {
             const updatedList = eventState.participants
                 .filter(p => p.id !== id)
                 .map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-            
+
             await saveState({
                 started: false,
                 participants: updatedList,
@@ -950,25 +880,224 @@
             showToast("Natanggal na. I-click ang Start / Shuffle para magsimula ulit.");
         }
 
-        // Admin Actions: Toggle Pairings (with Spoiler Warning)
-        $('btn-toggle-pairings').addEventListener('click', () => {
-            if (showPairings) {
-                showPairings = false;
-                renderAdminView();
-            } else {
-                openModal('modal-spoiler');
+        function bindEventListeners() {
+            if (uiBound) return;
+            uiBound = true;
+
+            try {
+                // Admin Access & PIN (Always bound first so Admin is never blocked)
+                $('btn-open-admin').addEventListener('click', () => {
+                    $('input-admin-pin').value = '';
+                    openModal('modal-pin');
+                    setTimeout(() => $('input-admin-pin').focus(), 100);
+                });
+
+                $('btn-pin-cancel').addEventListener('click', () => closeModal('modal-pin'));
+                $('btn-pin-submit').addEventListener('click', verifyPin);
+                $('input-admin-pin').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') verifyPin();
+                });
+
+                $('btn-back-participant').addEventListener('click', () => {
+                    $('admin-view').classList.add('hidden');
+                    $('participant-view').classList.remove('hidden');
+                });
+            } catch (err) {
+                console.error("Admin listener bind error:", err);
             }
-        });
 
-        $('btn-spoiler-cancel').addEventListener('click', () => closeModal('modal-spoiler'));
-        $('btn-spoiler-yes').addEventListener('click', () => {
-            closeModal('modal-spoiler');
-            showPairings = true;
-            renderAdminView();
-        });
+            try {
+                // Participant Draw Flow
+                $('participant-select').addEventListener('change', (e) => {
+                    selectedGiverId = e.target.value;
+                    $('btn-draw').disabled = !selectedGiverId;
+                });
 
-        // Start Application
-        window.addEventListener('load', initApp);
+                $('btn-draw').addEventListener('click', () => {
+                    const giver = eventState.participants.find(p => p.id === selectedGiverId);
+                    if (!giver) return;
+                    $('confirm-name').textContent = giver.name;
+                    openModal('modal-confirm');
+                });
+
+                $('btn-confirm-cancel').addEventListener('click', () => {
+                    closeModal('modal-confirm');
+                });
+
+                $('btn-confirm-yes').addEventListener('click', async () => {
+                    closeModal('modal-confirm');
+                    const giver = eventState.participants.find(p => p.id === selectedGiverId);
+                    if (!giver || giver.hasDrawn) {
+                        showToast("Nakabunot na ang pangalang ito.", "error");
+                        return;
+                    }
+
+                    const receiverId = eventState.pairs[giver.id];
+                    const receiver = eventState.participants.find(p => p.id === receiverId);
+                    if (!receiver) {
+                        showToast("Walang available na mabubunot. Kontakin ang admin.", "error");
+                        return;
+                    }
+
+                    // Show Reveal Modal with Suspense
+                    $('reveal-suspense').classList.remove('hidden');
+                    $('reveal-final').classList.add('hidden');
+                    openModal('modal-reveal');
+
+                    // Update state immediately
+                    const updatedParticipants = eventState.participants.map(p => {
+                        if (p.id === giver.id) return { ...p, hasDrawn: true };
+                        if (p.id === receiver.id) return { ...p, isDrawn: true };
+                        return p;
+                    });
+
+                    await saveState({
+                        ...eventState,
+                        participants: updatedParticipants
+                    });
+
+                    // Smooth suspense delay then reveal
+                    setTimeout(() => {
+                        $('reveal-suspense').classList.add('hidden');
+                        $('revealed-name').textContent = receiver.name;
+                        lastRevealedText = `Exchange Gift Result: Ako si ${giver.name} at ang nabunot ko ay si ${receiver.name}! 🎁`;
+                        const finalEl = $('reveal-final');
+                        finalEl.classList.remove('hidden');
+                        finalEl.classList.add('animate-reveal');
+                    }, 1300);
+                });
+
+                $('btn-copy-result').addEventListener('click', () => {
+                    const temp = document.createElement('textarea');
+                    temp.value = lastRevealedText;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    temp.remove();
+                    showToast("Na-copy na ang resulta!");
+                });
+
+                $('btn-close-reveal').addEventListener('click', () => {
+                    closeModal('modal-reveal');
+                    selectedGiverId = '';
+                    $('participant-select').value = '';
+                    $('btn-draw').disabled = true;
+                });
+            } catch (err) {
+                console.error("Participant listener bind error:", err);
+            }
+
+            try {
+                // Admin Actions: Add Names
+                $('btn-add-names').addEventListener('click', async () => {
+                    const raw = $('input-new-names').value;
+                    const names = raw.split(/[\n,]+/)
+                        .map(n => n.trim())
+                        .filter(n => n.length > 0);
+
+                    if (names.length === 0) {
+                        showToast("Maglagay muna ng pangalan.", "info");
+                        return;
+                    }
+
+                    const newEntries = names.map(name => ({
+                        id: generateId(),
+                        name,
+                        hasDrawn: false,
+                        isDrawn: false
+                    }));
+
+                    const updatedList = [...eventState.participants, ...newEntries];
+                    await saveState({
+                        started: false,
+                        participants: updatedList.map(p => ({ ...p, hasDrawn: false, isDrawn: false })),
+                        pairs: {}
+                    });
+
+                    $('input-new-names').value = '';
+                    showToast(`Naidagdag na ang ${names.length} pangalan. I-click ang "Start / Shuffle".`);
+                });
+
+                // Admin Actions: Shuffle / Start
+                $('btn-shuffle-start').addEventListener('click', async () => {
+                    const list = eventState.participants || [];
+                    if (list.length < 2) {
+                        showToast("Kailangan ng at least 2 kasali.", "error");
+                        return;
+                    }
+
+                    const resetList = list.map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
+                    const pairs = createDerangement(resetList.map(p => p.id));
+
+                    await saveState({
+                        started: true,
+                        participants: resetList,
+                        pairs
+                    });
+                    showToast("Na-shuffle na! Pwede nang bumunot.");
+                });
+
+                // Admin Actions: Reset All
+                $('btn-reset-all').addEventListener('click', async () => {
+                    const resetList = (eventState.participants || []).map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
+                    const pairs = resetList.length >= 2 ? createDerangement(resetList.map(p => p.id)) : {};
+                    await saveState({
+                        started: resetList.length >= 2,
+                        participants: resetList,
+                        pairs
+                    });
+                    showToast("Na-reset na ang lahat ng bunot.");
+                });
+
+                // Admin Actions: Toggle Pairings (with Spoiler Warning)
+                $('btn-toggle-pairings').addEventListener('click', () => {
+                    if (showPairings) {
+                        showPairings = false;
+                        renderAdminView();
+                    } else {
+                        openModal('modal-spoiler');
+                    }
+                });
+
+                $('btn-spoiler-cancel').addEventListener('click', () => closeModal('modal-spoiler'));
+                $('btn-spoiler-yes').addEventListener('click', () => {
+                    closeModal('modal-spoiler');
+                    showPairings = true;
+                    renderAdminView();
+                });
+            } catch (err) {
+                console.error("Admin action listener bind error:", err);
+            }
+        }
+
+        // ==========================================
+        // 8. BOOTSTRAP (INSTANT PAINT, ZERO BLOCKING)
+        // ==========================================
+        function bootApp() {
+            // 1. Bind all event listeners immediately
+            bindEventListeners();
+
+            // 2. Hydrate synchronously from localStorage (or default seed names)
+            const cached = loadFromLocalStorage();
+            if (cached && cached.participants.length > 0) {
+                eventState = cached;
+            } else {
+                eventState = createDefaultState();
+                saveToLocalStorage(eventState);
+            }
+
+            // 3. Render immediately (no hanging spinner)
+            renderUI();
+
+            // 4. Optional non-blocking Firebase sync with strict 2s timeout
+            tryConnectFirebase();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootApp);
+        } else {
+            bootApp();
+        }
     </script>
 </body>
 </html>
