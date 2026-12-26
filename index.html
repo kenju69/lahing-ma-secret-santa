@@ -1,1103 +1,718 @@
 <!DOCTYPE html>
 <html lang="tl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Exchange Gift | Kris Kringle</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Playfair Display -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        pine: {
-                            50: '#f2f7f4',
-                            100: '#e0ede5',
-                            700: '#214a35',
-                            800: '#1B3B2B',
-                            900: '#132a1e',
-                        },
-                        crimson: {
-                            50: '#fbf3f2',
-                            100: '#f5e1df',
-                            600: '#a83c34',
-                            700: '#9B2C2C',
-                            800: '#7f2424',
-                        },
-                        cream: {
-                            50: '#FFFEFC',
-                            100: '#FAF8F5',
-                            200: '#F2EDE4',
-                            300: '#E5DDD0',
-                        },
-                        gold: {
-                            500: '#C59B27',
-                            600: '#A67C00',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Subtle paper texture background */
-        body {
-            background-color: #FAF8F5;
-            background-image: radial-gradient(#e5ddd0 0.75px, transparent 0.75px);
-            background-size: 20px 20px;
-        }
-        
-        /* Smooth Card Reveal Animation */
-        @keyframes flipReveal {
-            0% { transform: scale(0.85) rotateY(90deg); opacity: 0; }
-            60% { transform: scale(1.03) rotateY(-8deg); opacity: 1; }
-            100% { transform: scale(1) rotateY(0deg); opacity: 1; }
-        }
-        .animate-reveal {
-            animation: flipReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        
-        @keyframes pulseSlow {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.04); }
-        }
-        .animate-pulse-slow {
-            animation: pulseSlow 2.5s ease-in-out infinite;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAHING-MA • Exchange Gift</title>
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --card: #ffffff;
+      --text: #1c2420;
+      --muted: #66706b;
+      --accent: #1b4332;
+      --accent-hover: #143326;
+      --gold: #e6c656;
+      --border: #e5e0d5;
+      --danger: #b42318;
+      --success: #067647;
+    }
 
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF8F5;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #d4c9b8;
-            border-radius: 9999px;
-        }
-    </style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#dfd9ca 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 80px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+    }
+
+    .logo-wrap {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #f3e29a, #c7a645);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(27, 67, 50, 0.06);
+      text-align: left;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecf7f1;
+      color: var(--success);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d4cfc3;
+      background: #fff;
+      font-size: 0.98rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #f0ede6;
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e5e0d5; }
+
+    .btn-danger {
+      background: #fef3f2;
+      color: var(--danger);
+      border: 1px solid #fecdca;
+    }
+    .btn-danger:hover:not(:disabled) { background: #fee4e2; }
+
+    .reveal-box {
+      display: none;
+      margin-top: 18px;
+      padding: 20px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1b4332, #2d6a4f);
+      color: #fff;
+      text-align: center;
+    }
+
+    .reveal-box .small {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .reveal-box .winner {
+      font-family: Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #f8e17c;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .reveal-box .note {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      text-align: center;
+      min-height: 18px;
+    }
+    .msg.error { color: var(--danger); }
+    .msg.success { color: var(--success); }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid #e6e2d8;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 18px auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 8px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    footer {
+      margin-top: 22px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+    }
+
+    /* Subtle Admin Button */
+    .admin-fab {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      z-index: 50;
+    }
+    .admin-fab:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 21, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+      text-align: left;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .add-row .btn {
+      width: auto;
+      margin-top: 0;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .participant-list {
+      list-style: none;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .participant-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      border-bottom: 1px solid #f0ede6;
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+    .p-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .p-done {
+      color: var(--success);
+      font-weight: 600;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .admin-actions .btn {
+      margin-top: 0;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+    }
+  </style>
 </head>
-<body class="min-h-screen text-stone-800 antialiased flex flex-col justify-between selection:bg-crimson-100 selection:text-crimson-800">
-
-    <!-- Top Festive Accent Bar -->
-    <div class="h-1.5 w-full bg-gradient-to-r from-pine-800 via-crimson-700 to-pine-800"></div>
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Main Container -->
-    <main class="w-full max-w-xl mx-auto px-4 py-8 sm:py-12 flex-grow flex flex-col">
-        
-        <!-- Header -->
-        <header class="text-center mb-8">
-            <!-- Faithful inline SVG recreation of the LAHING-MA circular badge logo -->
-            <div class="inline-flex items-center justify-center mb-4">
-                <svg viewBox="0 0 240 240" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-lg ring-4 ring-gold-500/30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LAHING-MA EAT.UNWIND.TRAVEL Logo">
-                    <defs>
-                        <clipPath id="badge-clip">
-                            <circle cx="120" cy="120" r="118" />
-                        </clipPath>
-                        <radialGradient id="bg-base" cx="50%" cy="45%" r="65%">
-                            <stop offset="0%" stop-color="#1b3a3a" />
-                            <stop offset="60%" stop-color="#0f2321" />
-                            <stop offset="100%" stop-color="#070e0d" />
-                        </radialGradient>
-                        <radialGradient id="glow-amber" cx="38%" cy="68%" r="40%">
-                            <stop offset="0%" stop-color="#8c5a20" stop-opacity="0.55" />
-                            <stop offset="100%" stop-color="#8c5a20" stop-opacity="0" />
-                        </radialGradient>
-                        <radialGradient id="glow-teal" cx="65%" cy="32%" r="42%">
-                            <stop offset="0%" stop-color="#2a5a68" stop-opacity="0.55" />
-                            <stop offset="100%" stop-color="#2a5a68" stop-opacity="0" />
-                        </radialGradient>
-                        <radialGradient id="glow-green" cx="25%" cy="30%" r="35%">
-                            <stop offset="0%" stop-color="#2e4d32" stop-opacity="0.5" />
-                            <stop offset="100%" stop-color="#2e4d32" stop-opacity="0" />
-                        </radialGradient>
-                        <filter id="soft-blur">
-                            <feGaussianBlur stdDeviation="8" />
-                        </filter>
-                    </defs>
-
-                    <!-- Textured Circular Badge Background -->
-                    <g clip-path="url(#badge-clip)">
-                        <rect width="240" height="240" fill="url(#bg-base)" />
-                        <circle cx="90" cy="165" r="75" fill="url(#glow-amber)" filter="url(#soft-blur)" />
-                        <circle cx="155" cy="78" r="75" fill="url(#glow-teal)" filter="url(#soft-blur)" />
-                        <circle cx="60" cy="70" r="65" fill="url(#glow-green)" filter="url(#soft-blur)" />
-                        <!-- Subtle vignette -->
-                        <circle cx="120" cy="120" r="118" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="10" />
-                    </g>
-
-                    <!-- Yellow-bordered Black Rectangle -->
-                    <rect x="24" y="88" width="192" height="58" fill="#050505" stroke="#F7EB5C" stroke-width="4" />
-
-                    <!-- LAHING- (Yellow) MA (White) -->
-                    <text x="120" y="119" text-anchor="middle" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="29" letter-spacing="0.5">
-                        <tspan fill="#F7EB5C">LAHING-</tspan><tspan fill="#FFFFFF">MA</tspan>
-                    </text>
-
-                    <!-- Solid Yellow Bottom Bar -->
-                    <rect x="24" y="128" width="192" height="18" fill="#F7EB5C" />
-                    <text x="120" y="140.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11.2" letter-spacing="1.6" fill="#050505">
-                        EAT.UNWIND.TRAVEL
-                    </text>
-                </svg>
-            </div>
-            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-pine-900 tracking-tight">
-                Exchange Gift
-            </h1>
-            <p class="text-stone-500 mt-1.5 text-sm sm:text-base">
-                Kris Kringle • Secret Santa Draw
-            </p>
-        </header>
-
-        <!-- Loading State -->
-        <div id="loading-view" class="bg-cream-50 border border-cream-300 rounded-3xl p-10 text-center shadow-sm">
-            <div class="inline-block w-8 h-8 border-4 border-pine-100 border-t-pine-800 rounded-full animate-spin mb-3"></div>
-            <p class="text-stone-500 text-sm font-medium">Kinukuha ang listahan ng mga kasali...</p>
-        </div>
-
-        <!-- Participant Main Card -->
-        <section id="participant-view" class="hidden space-y-6">
-            
-            <!-- Progress Indicator Card -->
-            <div class="bg-cream-50 border border-cream-300 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-4">
-                <div class="flex-grow">
-                    <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">
-                        <span>Progress ng Bunutan</span>
-                        <span id="progress-text" class="text-pine-800 font-bold">0 sa 0</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
-                        <div id="progress-bar" class="h-full bg-pine-800 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Draw Form Card -->
-            <div id="draw-card" class="bg-cream-50 border border-cream-300 rounded-3xl p-6 sm:p-8 shadow-sm">
-                <!-- Active Draw State -->
-                <div id="draw-active-content">
-                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-pine-900 mb-1">
-                        Piliin ang pangalan mo
-                    </h2>
-                    <p class="text-stone-500 text-sm mb-6">
-                        Tanging ang mga hindi pa nakakabunot lang ang nasa listahan. Siguraduhing pangalan mo ang pipiliin!
-                    </p>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label for="participant-select" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">
-                                Sino ka?
-                            </label>
-                            <div class="relative">
-                                <select id="participant-select" class="w-full appearance-none bg-white border border-cream-300 hover:border-pine-700 focus:border-pine-800 focus:ring-2 focus:ring-pine-100 rounded-xl px-4 py-3.5 pr-10 text-base font-medium text-stone-800 transition outline-none cursor-pointer">
-                                    <option value="">-- Piliin ang pangalan --</option>
-                                </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-stone-400">
-                                    <i data-lucide="chevron-down" class="w-5 h-5"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button id="btn-draw" disabled class="w-full bg-crimson-700 hover:bg-crimson-800 disabled:bg-stone-200 disabled:text-stone-400 disabled:cursor-not-allowed text-white font-semibold text-base py-3.5 px-6 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
-                            <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            <span>Bunot Na!</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Waiting / Not Started State -->
-                <div id="draw-not-started-content" class="hidden text-center py-6">
-                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-cream-200 text-stone-500 mb-4">
-                        <i data-lucide="clock" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="font-serif text-xl font-semibold text-pine-900 mb-2">Hindi pa nagsisimula</h3>
-                    <p class="text-sm text-stone-500 max-w-xs mx-auto">
-                        Hintayin muna ang host/admin na i-shuffle at simulan ang bunutan sa Admin Panel.
-                    </p>
-                </div>
-
-                <!-- All Drawn State -->
-                <div id="draw-all-done-content" class="hidden text-center py-6">
-                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-pine-100 text-pine-800 mb-4">
-                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="font-serif text-xl font-semibold text-pine-900 mb-2">Tapos na ang bunutan!</h3>
-                    <p class="text-sm text-stone-500 max-w-xs mx-auto">
-                        Lahat ng kasali ay nakabunot na. Maghanda na ng regalo at abangan ang exchange gift! 🎄
-                    </p>
-                </div>
-            </div>
-
-            <!-- Rules Summary -->
-            <div class="grid grid-cols-3 gap-2.5 text-center text-xs text-stone-600">
-                <div class="bg-cream-50/80 border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-pine-700"></i>
-                    <span class="font-medium leading-tight">Bawal sarili</span>
-                </div>
-                <div class="bg-cream-50/80 border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="users" class="w-4 h-4 text-pine-700"></i>
-                    <span class="font-medium leading-tight">Walang doble</span>
-                </div>
-                <div class="bg-cream-50/80 border border-cream-200 rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="lock" class="w-4 h-4 text-pine-700"></i>
-                    <span class="font-medium leading-tight">Isang bunot lang</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Admin Panel View -->
-        <section id="admin-view" class="hidden space-y-6">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-pine-800 text-white">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                    </span>
-                    <h2 class="font-serif text-2xl font-bold text-pine-900">Admin Panel</h2>
-                </div>
-                <button id="btn-back-participant" class="text-sm font-medium text-pine-800 hover:text-crimson-700 flex items-center gap-1 transition cursor-pointer">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Bumalik</span>
-                </button>
-            </div>
-
-            <!-- Action Banner: Shuffle / Reset -->
-            <div class="bg-pine-800 text-cream-50 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <p class="text-xs uppercase tracking-wider text-pine-100 font-semibold">Status ng Bunutan</p>
-                    <p id="admin-draw-status" class="text-lg font-serif font-semibold mt-0.5">Handa na</p>
-                </div>
-                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-                    <button id="btn-shuffle-start" class="flex-1 sm:flex-none bg-crimson-700 hover:bg-crimson-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="shuffle" class="w-4 h-4"></i>
-                        <span>Start / Shuffle</span>
-                    </button>
-                    <button id="btn-reset-all" class="flex-1 sm:flex-none bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span>Reset All</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Add Participants -->
-            <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-sm">
-                <h3 class="font-semibold text-pine-900 mb-1 flex items-center gap-2">
-                    <i data-lucide="user-plus" class="w-4 h-4 text-pine-700"></i>
-                    Magdagdag ng Pangalan
-                </h3>
-                <p class="text-xs text-stone-500 mb-3">
-                    Pwede isa-isa o maramihan (paghiwalayin ng comma o new line).
-                </p>
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <textarea id="input-new-names" rows="2" placeholder="Halimbawa: Ana, Ben, Carlo..." class="flex-grow bg-white border border-cream-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-100 rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none"></textarea>
-                    <button id="btn-add-names" class="bg-pine-800 hover:bg-pine-900 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition shrink-0 cursor-pointer flex items-center justify-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Idagdag</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Participants Status List -->
-            <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-6 shadow-sm">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-semibold text-pine-900 flex items-center gap-2">
-                        <i data-lucide="list" class="w-4 h-4 text-pine-700"></i>
-                        Mga Kasali (<span id="admin-count">0</span>)
-                    </h3>
-                    <button id="btn-toggle-pairings" class="text-xs font-semibold text-crimson-700 hover:text-crimson-800 bg-crimson-50 border border-crimson-100 px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                        <span id="toggle-pairings-label">Ipakita ang Pairings</span>
-                    </button>
-                </div>
-
-                <div id="admin-participants-list" class="divide-y divide-cream-200 max-h-96 overflow-y-auto pr-1">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer with subtle Admin Toggle -->
-    <footer class="w-full max-w-xl mx-auto px-4 py-6 text-center text-xs text-stone-400 flex items-center justify-between border-t border-cream-200/70">
-        <span class="font-medium text-stone-500">LAHING-MA • Maligayang Pasko! 🎄</span>
-        <button id="btn-open-admin" class="text-stone-400 hover:text-pine-800 font-medium flex items-center gap-1 transition cursor-pointer">
-            <i data-lucide="lock" class="w-3 h-3"></i>
-            <span>Admin</span>
-        </button>
-    </footer>
-
-    <!-- Modal 1: Confirmation before Drawing -->
-    <div id="modal-confirm" class="fixed inset-0 z-40 hidden items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
-        <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-xl">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-crimson-50 text-crimson-700 mb-4">
-                <i data-lucide="help-circle" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-serif text-xl font-bold text-pine-900 mb-2">Sigurado ka ba?</h3>
-            <p class="text-sm text-stone-600 mb-6">
-                Sigurado ka bang ikaw si <strong id="confirm-name" class="text-pine-900 font-bold"></strong>? Kapag nabunot mo na, mawawala na ang pangalan mo sa listahan.
-            </p>
-            <div class="flex gap-2.5">
-                <button id="btn-confirm-cancel" class="flex-1 bg-cream-200 hover:bg-cream-300 text-stone-700 font-semibold text-sm py-3 rounded-xl transition cursor-pointer">
-                    Hindi, Mali
-                </button>
-                <button id="btn-confirm-yes" class="flex-1 bg-crimson-700 hover:bg-crimson-800 text-white font-semibold text-sm py-3 rounded-xl transition cursor-pointer">
-                    Oo, Bunot Na!
-                </button>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <!-- LAHING-MA Circular Logo -->
+    <div class="logo-wrap" aria-label="LAHING-MA Logo">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bgGrad" cx="35%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#2c4a46" />
+            <stop offset="55%" stop-color="#142322" />
+            <stop offset="100%" stop-color="#050808" />
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="100" fill="url(#bgGrad)" />
+        <rect x="24" y="72" width="152" height="56" rx="3" fill="#0b0d0c" stroke="#f5eb6d" stroke-width="3.5" />
+        <rect x="24" y="108" width="152" height="20" fill="#f5eb6d" />
+        <text x="100" y="99" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="22" letter-spacing="1.2">
+          <tspan fill="#f5eb6d">LAHING-</tspan><tspan fill="#ffffff">MA</tspan>
+        </text>
+        <text x="100" y="122" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.2" fill="#0b0d0c" letter-spacing="1.4">
+          EAT.UNWIND.TRAVEL
+        </text>
+      </svg>
     </div>
 
-    <!-- Modal 2: Result Reveal Modal -->
-    <div id="modal-reveal" class="fixed inset-0 z-50 hidden items-center justify-center bg-pine-900/80 backdrop-blur-sm p-4">
-        <div id="reveal-card-container" class="bg-cream-50 border-2 border-gold-500/40 rounded-3xl max-w-sm w-full p-7 sm:p-8 text-center shadow-2xl">
-            <div id="reveal-suspense" class="py-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-crimson-700 text-white animate-pulse-slow mb-4 shadow-md">
-                    <i data-lucide="gift" class="w-8 h-8"></i>
-                </div>
-                <p class="font-serif text-lg text-pine-900 font-semibold">Binubuksan ang iyong nabunot...</p>
-            </div>
+    <h1>Exchange Gift</h1>
+    <p class="subtitle">Kris Kringle • Secret Santa Draw</p>
 
-            <div id="reveal-final" class="hidden">
-                <p class="text-xs uppercase tracking-widest font-bold text-crimson-700 mb-2">
-                    Ang nabunot mo ay si...
-                </p>
-                <div class="my-5 py-6 px-4 bg-white border border-cream-300 rounded-2xl shadow-inner">
-                    <h2 id="revealed-name" class="font-serif text-3xl sm:text-4xl font-bold text-pine-900 tracking-tight break-words">
-                        ---
-                    </h2>
-                </div>
-                <p class="text-xs text-stone-500 bg-cream-200/70 rounded-xl p-3 mb-5 leading-relaxed">
-                    📸 <strong>I-screenshot o i-copy na ito!</strong> Hindi na ito makikita ulit kapag isinara mo na ang window na ito.
-                </p>
-                <div class="flex flex-col gap-2.5">
-                    <button id="btn-copy-result" class="w-full bg-pine-800 hover:bg-pine-900 text-white font-semibold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>I-copy ang Resulta</span>
-                    </button>
-                    <button id="btn-close-reveal" class="w-full bg-cream-200 hover:bg-cream-300 text-stone-700 font-semibold text-sm py-3 rounded-xl transition cursor-pointer">
-                        Na-save ko na, Isara
-                    </button>
-                </div>
-            </div>
+    <div class="card">
+      <div class="status-bar">
+        <span class="badge"><span class="dot"></span> Live Data</span>
+        <span id="progressText">Naglo-load...</span>
+      </div>
+
+      <div id="loadingArea">
+        <div class="spinner"></div>
+        <div class="empty-state">Kinukuha ang listahan ng mga kasali...</div>
+      </div>
+
+      <div id="drawArea" style="display:none;">
+        <label for="pickerSelect">Piliin ang iyong pangalan:</label>
+        <select id="pickerSelect">
+          <option value="">-- Pumili ng pangalan --</option>
+        </select>
+
+        <button id="drawBtn" class="btn">Bumunot Na!</button>
+        <div id="mainMsg" class="msg"></div>
+
+        <div id="revealBox" class="reveal-box">
+          <div class="small" id="revealFor"></div>
+          <div class="winner" id="revealWinner"></div>
+          <div class="note">I-screenshot mo ito para hindi mo makalimutan!</div>
         </div>
+      </div>
+
+      <div id="doneArea" class="empty-state" style="display:none;">
+        Tapos nang bumunot ang lahat ng kasali! 🎉
+      </div>
+
+      <button id="refreshBtn" class="btn btn-secondary" style="margin-top:14px; font-size:0.86rem; padding:10px;">
+        I-refresh ang Listahan
+      </button>
     </div>
 
-    <!-- Modal 3: Admin PIN Login -->
-    <div id="modal-pin" class="fixed inset-0 z-40 hidden items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
-        <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-xs w-full p-6 text-center shadow-xl">
-            <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-pine-100 text-pine-800 mb-3">
-                <i data-lucide="key-round" class="w-5 h-5"></i>
-            </div>
-            <h3 class="font-serif text-xl font-bold text-pine-900 mb-1">Admin PIN</h3>
-            <p class="text-xs text-stone-500 mb-4">Ilagay ang PIN para ma-manage ang listahan.</p>
-            <input id="input-admin-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full text-center tracking-[0.5em] text-2xl font-bold bg-white border border-cream-300 focus:border-pine-800 focus:ring-2 focus:ring-pine-100 rounded-xl py-2.5 px-4 mb-4 outline-none">
-            <div class="flex gap-2">
-                <button id="btn-pin-cancel" class="flex-1 bg-cream-200 hover:bg-cream-300 text-stone-700 font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-                    Cancel
-                </button>
-                <button id="btn-pin-submit" class="flex-1 bg-pine-800 hover:bg-pine-900 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-                    Pasok
-                </button>
-            </div>
+    <footer>LAHING-MA • EAT.UNWIND.TRAVEL</footer>
+  </div>
+
+  <!-- Admin Floating Button -->
+  <button id="adminOpenBtn" class="admin-fab">Admin</button>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Admin Panel</h2>
+        <button id="adminCloseBtn" class="close-btn">&times;</button>
+      </div>
+
+      <!-- PIN Gate (No hint text) -->
+      <div id="pinGate">
+        <label for="pinInput">Ilagay ang Admin PIN:</label>
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" />
+        <button id="pinSubmitBtn" class="btn">Pumasok</button>
+        <div id="pinMsg" class="msg error"></div>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminContent" style="display:none;">
+        <label for="newNameInput">Magdagdag ng pangalan:</label>
+        <div class="add-row">
+          <input id="newNameInput" type="text" placeholder="Pangalan ng kasali" />
+          <button id="addNameBtn" class="btn">Add</button>
         </div>
-    </div>
 
-    <!-- Modal 4: Reveal Pairings Warning -->
-    <div id="modal-spoiler" class="fixed inset-0 z-40 hidden items-center justify-center bg-stone-900/60 backdrop-blur-xs p-4">
-        <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-xl">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 mb-3">
-                <i data-lucide="eye" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-serif text-xl font-bold text-pine-900 mb-2">Babala: Spoiler!</h3>
-            <p class="text-sm text-stone-600 mb-5">
-                Makikita mo kung sino ang nakabunot kanino. Sigurado ka bang gusto mong makita ito?
-            </p>
-            <div class="flex gap-2.5">
-                <button id="btn-spoiler-cancel" class="flex-1 bg-cream-200 hover:bg-cream-300 text-stone-700 font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-                    Huwag na
-                </button>
-                <button id="btn-spoiler-yes" class="flex-1 bg-crimson-700 hover:bg-crimson-800 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer">
-                    Oo, Ipakita
-                </button>
-            </div>
+        <div id="adminMsg" class="msg"></div>
+
+        <ul id="adminList" class="participant-list"></ul>
+
+        <div class="admin-actions">
+          <button id="adminRefreshBtn" class="btn btn-secondary">Refresh</button>
+          <button id="adminResetBtn" class="btn btn-danger">Reset Bunutan</button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Firebase SDK & Application Logic -->
-    <script type="module">
-        // ==========================================
-        // 1. INITIALIZATION & STORAGE CONFIG
-        // ==========================================
-        const STORAGE_KEY = 'lahing_ma_exchange_gift_v1';
-        const ADMIN_PIN = '1234';
-        const DEFAULT_NAMES = ['Eric', 'Nel', 'Jobert', 'Jurie', 'Mark'];
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyVCltO1c-lVq9NGRSr49IlXMWY3cjitVKeX7K8VjBe09VM3vdfVxQWYclXC0cdXRS5qA/exec';
 
-        // Optional Firebase references (only activated if valid global config exists)
-        let db = null;
-        let stateDocRef = null;
-        let usingFirebase = false;
+    let currentPin = '';
 
-        // Local App State
-        let currentUser = null;
-        let eventState = {
-            started: false,
-            participants: [], // [{ id, name, hasDrawn, isDrawn }]
-            pairs: {}         // { [giverId]: receiverId }
-        };
-        let selectedGiverId = '';
-        let lastRevealedText = '';
-        let showPairings = false;
-        let unsubscribe = null;
-        let uiBound = false;
+    const el = (id) => document.getElementById(id);
 
-        // ==========================================
-        // 2. UI HELPERS
-        // ==========================================
-        const $ = (id) => document.getElementById(id);
+    function setMsg(id, text, type = '') {
+      const node = el(id);
+      node.textContent = text;
+      node.className = 'msg' + (type ? ' ' + type : '');
+    }
 
-        function showToast(message, type = 'success') {
-            const container = $('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const colors = type === 'error'
-                ? 'bg-crimson-700 text-white'
-                : 'bg-pine-800 text-white';
+    async function fetchPublicList() {
+      el('loadingArea').style.display = 'block';
+      el('drawArea').style.display = 'none';
+      el('doneArea').style.display = 'none';
+      setMsg('mainMsg', '');
 
-            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
+      try {
+        const res = await fetch(`${API_URL}?action=list&_=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Hindi makuha ang listahan.');
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
+        el('progressText').textContent = `${data.drawnCount} / ${data.totalCount} nakabunot`;
 
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-1');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
+        const select = el('pickerSelect');
+        select.innerHTML = '<option value="">-- Pumili ng pangalan --</option>';
 
-        function openModal(modalId) {
-            const m = $(modalId);
-            if (!m) return;
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
+        data.availableToDraw.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          select.appendChild(opt);
+        });
 
-        function closeModal(modalId) {
-            const m = $(modalId);
-            if (!m) return;
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
+        el('loadingArea').style.display = 'none';
 
-        function generateId() {
-            return 'p_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-        }
-
-        function safeRefreshIcons() {
-            try {
-                if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                    window.lucide.createIcons();
-                }
-            } catch (e) {
-                console.warn("Lucide icon refresh skipped:", e);
-            }
-        }
-
-        // ==========================================
-        // 3. DERANGEMENT ALGORITHM (NO SELF, NO DUPE, NO DEADLOCK)
-        // ==========================================
-        function createDerangement(ids) {
-            if (!ids || ids.length < 2) return null;
-            let receivers = [...ids];
-            const maxAttempts = 500;
-
-            for (let attempt = 0; attempt < maxAttempts; attempt++) {
-                // Fisher-Yates Shuffle
-                for (let i = receivers.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
-                }
-                // Check if anyone drew themselves
-                const isValid = ids.every((id, index) => id !== receivers[index]);
-                if (isValid) {
-                    const pairs = {};
-                    ids.forEach((id, index) => {
-                        pairs[id] = receivers[index];
-                    });
-                    return pairs;
-                }
-            }
-            // Fallback deterministic single-step rotation
-            const shuffled = [...ids].sort(() => Math.random() - 0.5);
-            const fallbackPairs = {};
-            for (let i = 0; i < shuffled.length; i++) {
-                fallbackPairs[shuffled[i]] = shuffled[(i + 1) % shuffled.length];
-            }
-            return fallbackPairs;
-        }
-
-        // ==========================================
-        // 4. LOCALSTORAGE HYDRATION & PERSISTENCE
-        // ==========================================
-        function createDefaultState() {
-            const participants = DEFAULT_NAMES.map(name => ({
-                id: generateId(),
-                name,
-                hasDrawn: false,
-                isDrawn: false
-            }));
-            const pairs = createDerangement(participants.map(p => p.id)) || {};
-            return {
-                started: true,
-                participants,
-                pairs
-            };
-        }
-
-        function loadFromLocalStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.participants)) {
-                        return {
-                            started: Boolean(parsed.started),
-                            participants: parsed.participants,
-                            pairs: parsed.pairs && typeof parsed.pairs === 'object' ? parsed.pairs : {}
-                        };
-                    }
-                }
-            } catch (err) {
-                console.warn("Could not read localStorage:", err);
-            }
-            return null;
-        }
-
-        function saveToLocalStorage(state) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                console.warn("Could not write to localStorage:", err);
-            }
-        }
-
-        async function saveState(newState) {
-            // Always update in-memory state, localStorage, and UI immediately
-            eventState = newState;
-            saveToLocalStorage(newState);
-            renderUI();
-
-            // Optionally mirror to Firebase in the background if active
-            if (usingFirebase && stateDocRef && currentUser) {
-                try {
-                    const { setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-                    await withTimeout(setDoc(stateDocRef, newState), 2000);
-                } catch (err) {
-                    console.warn("Background Firebase sync skipped:", err);
-                }
-            }
-        }
-
-        function withTimeout(promise, ms) {
-            return Promise.race([
-                promise,
-                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-            ]);
-        }
-
-        // ==========================================
-        // 5. OPTIONAL BACKGROUND FIREBASE SYNC
-        // ==========================================
-        async function tryConnectFirebase() {
-            try {
-                // Only attempt Firebase if a valid global config is explicitly injected
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
-                    return;
-                }
-
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-                const [
-                    { initializeApp },
-                    { getAuth, signInAnonymously, signInWithCustomToken },
-                    { getFirestore, doc, getDoc, setDoc, onSnapshot }
-                ] = await withTimeout(Promise.all([
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                ]), 2000);
-
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                const auth = getAuth(app);
-                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'exchange_gift', 'current_event');
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 2000);
-                } else {
-                    await withTimeout(signInAnonymously(auth), 2000);
-                }
-                currentUser = auth.currentUser;
-                usingFirebase = true;
-
-                // Seed or sync state without blocking the UI
-                const snap = await withTimeout(getDoc(stateDocRef), 2000);
-                if (!snap.exists()) {
-                    await withTimeout(setDoc(stateDocRef, eventState), 2000);
-                } else {
-                    eventState = snap.data();
-                    saveToLocalStorage(eventState);
-                    renderUI();
-                }
-
-                unsubscribe = onSnapshot(stateDocRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        eventState = docSnap.data();
-                        saveToLocalStorage(eventState);
-                        renderUI();
-                    }
-                }, (error) => {
-                    console.warn("Firebase snapshot stopped:", error);
-                    usingFirebase = false;
-                });
-            } catch (err) {
-                // Fail silently and stay seamlessly on localStorage mode
-                usingFirebase = false;
-                console.warn("Running in instant localStorage mode:", err.message || err);
-            }
-        }
-
-        // ==========================================
-        // 6. RENDERING
-        // ==========================================
-        function showMainView() {
-            const loadingEl = $('loading-view');
-            if (loadingEl) loadingEl.classList.add('hidden');
-
-            const adminView = $('admin-view');
-            const participantView = $('participant-view');
-            if (adminView && adminView.classList.contains('hidden')) {
-                if (participantView) participantView.classList.remove('hidden');
-            }
-        }
-
-        function renderUI() {
-            showMainView();
-            renderParticipantView();
-            renderAdminView();
-            safeRefreshIcons();
-        }
-
-        function renderParticipantView() {
-            const list = eventState.participants || [];
-            const total = list.length;
-            const drawnCount = list.filter(p => p.hasDrawn).length;
-            const remaining = list.filter(p => !p.hasDrawn);
-            const percent = total > 0 ? Math.round((drawnCount / total) * 100) : 0;
-
-            $('progress-text').textContent = `${drawnCount} sa ${total} ang nakabunot na`;
-            $('progress-bar').style.width = `${percent}%`;
-
-            // Determine view state
-            const activeEl = $('draw-active-content');
-            const notStartedEl = $('draw-not-started-content');
-            const allDoneEl = $('draw-all-done-content');
-
-            if (!eventState.started || total < 2) {
-                activeEl.classList.add('hidden');
-                allDoneEl.classList.add('hidden');
-                notStartedEl.classList.remove('hidden');
-                return;
-            }
-
-            if (remaining.length === 0) {
-                activeEl.classList.add('hidden');
-                notStartedEl.classList.add('hidden');
-                allDoneEl.classList.remove('hidden');
-                return;
-            }
-
-            notStartedEl.classList.add('hidden');
-            allDoneEl.classList.add('hidden');
-            activeEl.classList.remove('hidden');
-
-            // Populate dropdown preserving current selection if still valid
-            const select = $('participant-select');
-            const prevVal = select.value;
-            select.innerHTML = `<option value="">-- Piliin ang pangalan --</option>`;
-
-            remaining.forEach(p => {
-                const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = p.name;
-                select.appendChild(opt);
-            });
-
-            if (remaining.some(p => p.id === prevVal)) {
-                select.value = prevVal;
-                selectedGiverId = prevVal;
-                $('btn-draw').disabled = false;
-            } else {
-                select.value = '';
-                selectedGiverId = '';
-                $('btn-draw').disabled = true;
-            }
-        }
-
-        function renderAdminView() {
-            const list = eventState.participants || [];
-            $('admin-count').textContent = list.length;
-
-            if (!eventState.started) {
-                $('admin-draw-status').textContent = 'Hindi pa nagsisimula';
-            } else {
-                const done = list.filter(p => p.hasDrawn).length;
-                $('admin-draw-status').textContent = done === list.length && list.length > 0
-                    ? 'Tapos na lahat! 🎉'
-                    : `Aktibo (${done}/${list.length} nakabunot)`;
-            }
-
-            $('toggle-pairings-label').textContent = showPairings ? 'Itago ang Pairings' : 'Ipakita ang Pairings';
-
-            const container = $('admin-participants-list');
-            container.innerHTML = '';
-
-            if (list.length === 0) {
-                container.innerHTML = `<p class="text-center text-sm text-stone-400 py-6">Walang pangalan sa listahan.</p>`;
-                return;
-            }
-
-            list.forEach(p => {
-                const receiverId = eventState.pairs ? eventState.pairs[p.id] : null;
-                const receiver = list.find(x => x.id === receiverId);
-
-                const row = document.createElement('div');
-                row.className = 'py-3 flex items-center justify-between gap-3';
-
-                const statusBadge = p.hasDrawn
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pine-100 text-pine-800">Tapos na</span>`
-                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cream-200 text-stone-600">Hindi pa</span>`;
-
-                const pairingText = showPairings && receiver
-                    ? `<span class="text-xs text-crimson-700 font-medium block mt-0.5">→ Nabunot: <strong>${receiver.name}</strong></span>`
-                    : '';
-
-                row.innerHTML = `
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-medium text-sm text-stone-800 truncate">${p.name}</span>
-                            ${statusBadge}
-                        </div>
-                        ${pairingText}
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${p.hasDrawn ? `
-                            <button data-reset-id="${p.id}" title="I-reset ang bunot" class="btn-reset-one text-xs bg-cream-200 hover:bg-cream-300 text-stone-700 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-                                Reset
-                            </button>
-                        ` : ''}
-                        <button data-remove-id="${p.id}" title="Tanggalin sa listahan" class="btn-remove-one text-stone-400 hover:text-crimson-700 p-1.5 rounded-lg transition cursor-pointer">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-
-            // Bind dynamic row buttons
-            container.querySelectorAll('.btn-reset-one').forEach(btn => {
-                btn.addEventListener('click', () => handleResetIndividual(btn.dataset.resetId));
-            });
-            container.querySelectorAll('.btn-remove-one').forEach(btn => {
-                btn.addEventListener('click', () => handleRemoveParticipant(btn.dataset.removeId));
-            });
-        }
-
-        // ==========================================
-        // 7. ADMIN & PARTICIPANT HANDLERS
-        // ==========================================
-        function verifyPin() {
-            const pin = $('input-admin-pin').value.trim();
-            if (pin === ADMIN_PIN) {
-                closeModal('modal-pin');
-                $('participant-view').classList.add('hidden');
-                $('admin-view').classList.remove('hidden');
-                showPairings = false;
-                renderAdminView();
-                safeRefreshIcons();
-            } else {
-                showToast("Maling PIN. Subukan ulit.", "error");
-                $('input-admin-pin').value = '';
-            }
-        }
-
-        async function handleResetIndividual(id) {
-            const receiverId = eventState.pairs[id];
-            const updatedList = eventState.participants.map(p => {
-                if (p.id === id) return { ...p, hasDrawn: false };
-                if (p.id === receiverId) return { ...p, isDrawn: false };
-                return p;
-            });
-            await saveState({
-                ...eventState,
-                participants: updatedList
-            });
-            showToast("Na-reset na ang bunot ng kasali.");
-        }
-
-        async function handleRemoveParticipant(id) {
-            const updatedList = eventState.participants
-                .filter(p => p.id !== id)
-                .map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-
-            await saveState({
-                started: false,
-                participants: updatedList,
-                pairs: {}
-            });
-            showToast("Natanggal na. I-click ang Start / Shuffle para magsimula ulit.");
-        }
-
-        function bindEventListeners() {
-            if (uiBound) return;
-            uiBound = true;
-
-            try {
-                // Admin Access & PIN (Always bound first so Admin is never blocked)
-                $('btn-open-admin').addEventListener('click', () => {
-                    $('input-admin-pin').value = '';
-                    openModal('modal-pin');
-                    setTimeout(() => $('input-admin-pin').focus(), 100);
-                });
-
-                $('btn-pin-cancel').addEventListener('click', () => closeModal('modal-pin'));
-                $('btn-pin-submit').addEventListener('click', verifyPin);
-                $('input-admin-pin').addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') verifyPin();
-                });
-
-                $('btn-back-participant').addEventListener('click', () => {
-                    $('admin-view').classList.add('hidden');
-                    $('participant-view').classList.remove('hidden');
-                });
-            } catch (err) {
-                console.error("Admin listener bind error:", err);
-            }
-
-            try {
-                // Participant Draw Flow
-                $('participant-select').addEventListener('change', (e) => {
-                    selectedGiverId = e.target.value;
-                    $('btn-draw').disabled = !selectedGiverId;
-                });
-
-                $('btn-draw').addEventListener('click', () => {
-                    const giver = eventState.participants.find(p => p.id === selectedGiverId);
-                    if (!giver) return;
-                    $('confirm-name').textContent = giver.name;
-                    openModal('modal-confirm');
-                });
-
-                $('btn-confirm-cancel').addEventListener('click', () => {
-                    closeModal('modal-confirm');
-                });
-
-                $('btn-confirm-yes').addEventListener('click', async () => {
-                    closeModal('modal-confirm');
-                    const giver = eventState.participants.find(p => p.id === selectedGiverId);
-                    if (!giver || giver.hasDrawn) {
-                        showToast("Nakabunot na ang pangalang ito.", "error");
-                        return;
-                    }
-
-                    const receiverId = eventState.pairs[giver.id];
-                    const receiver = eventState.participants.find(p => p.id === receiverId);
-                    if (!receiver) {
-                        showToast("Walang available na mabubunot. Kontakin ang admin.", "error");
-                        return;
-                    }
-
-                    // Show Reveal Modal with Suspense
-                    $('reveal-suspense').classList.remove('hidden');
-                    $('reveal-final').classList.add('hidden');
-                    openModal('modal-reveal');
-
-                    // Update state immediately
-                    const updatedParticipants = eventState.participants.map(p => {
-                        if (p.id === giver.id) return { ...p, hasDrawn: true };
-                        if (p.id === receiver.id) return { ...p, isDrawn: true };
-                        return p;
-                    });
-
-                    await saveState({
-                        ...eventState,
-                        participants: updatedParticipants
-                    });
-
-                    // Smooth suspense delay then reveal
-                    setTimeout(() => {
-                        $('reveal-suspense').classList.add('hidden');
-                        $('revealed-name').textContent = receiver.name;
-                        lastRevealedText = `Exchange Gift Result: Ako si ${giver.name} at ang nabunot ko ay si ${receiver.name}! 🎁`;
-                        const finalEl = $('reveal-final');
-                        finalEl.classList.remove('hidden');
-                        finalEl.classList.add('animate-reveal');
-                    }, 1300);
-                });
-
-                $('btn-copy-result').addEventListener('click', () => {
-                    const temp = document.createElement('textarea');
-                    temp.value = lastRevealedText;
-                    document.body.appendChild(temp);
-                    temp.select();
-                    document.execCommand('copy');
-                    temp.remove();
-                    showToast("Na-copy na ang resulta!");
-                });
-
-                $('btn-close-reveal').addEventListener('click', () => {
-                    closeModal('modal-reveal');
-                    selectedGiverId = '';
-                    $('participant-select').value = '';
-                    $('btn-draw').disabled = true;
-                });
-            } catch (err) {
-                console.error("Participant listener bind error:", err);
-            }
-
-            try {
-                // Admin Actions: Add Names
-                $('btn-add-names').addEventListener('click', async () => {
-                    const raw = $('input-new-names').value;
-                    const names = raw.split(/[\n,]+/)
-                        .map(n => n.trim())
-                        .filter(n => n.length > 0);
-
-                    if (names.length === 0) {
-                        showToast("Maglagay muna ng pangalan.", "info");
-                        return;
-                    }
-
-                    const newEntries = names.map(name => ({
-                        id: generateId(),
-                        name,
-                        hasDrawn: false,
-                        isDrawn: false
-                    }));
-
-                    const updatedList = [...eventState.participants, ...newEntries];
-                    await saveState({
-                        started: false,
-                        participants: updatedList.map(p => ({ ...p, hasDrawn: false, isDrawn: false })),
-                        pairs: {}
-                    });
-
-                    $('input-new-names').value = '';
-                    showToast(`Naidagdag na ang ${names.length} pangalan. I-click ang "Start / Shuffle".`);
-                });
-
-                // Admin Actions: Shuffle / Start
-                $('btn-shuffle-start').addEventListener('click', async () => {
-                    const list = eventState.participants || [];
-                    if (list.length < 2) {
-                        showToast("Kailangan ng at least 2 kasali.", "error");
-                        return;
-                    }
-
-                    const resetList = list.map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-                    const pairs = createDerangement(resetList.map(p => p.id));
-
-                    await saveState({
-                        started: true,
-                        participants: resetList,
-                        pairs
-                    });
-                    showToast("Na-shuffle na! Pwede nang bumunot.");
-                });
-
-                // Admin Actions: Reset All
-                $('btn-reset-all').addEventListener('click', async () => {
-                    const resetList = (eventState.participants || []).map(p => ({ ...p, hasDrawn: false, isDrawn: false }));
-                    const pairs = resetList.length >= 2 ? createDerangement(resetList.map(p => p.id)) : {};
-                    await saveState({
-                        started: resetList.length >= 2,
-                        participants: resetList,
-                        pairs
-                    });
-                    showToast("Na-reset na ang lahat ng bunot.");
-                });
-
-                // Admin Actions: Toggle Pairings (with Spoiler Warning)
-                $('btn-toggle-pairings').addEventListener('click', () => {
-                    if (showPairings) {
-                        showPairings = false;
-                        renderAdminView();
-                    } else {
-                        openModal('modal-spoiler');
-                    }
-                });
-
-                $('btn-spoiler-cancel').addEventListener('click', () => closeModal('modal-spoiler'));
-                $('btn-spoiler-yes').addEventListener('click', () => {
-                    closeModal('modal-spoiler');
-                    showPairings = true;
-                    renderAdminView();
-                });
-            } catch (err) {
-                console.error("Admin action listener bind error:", err);
-            }
-        }
-
-        // ==========================================
-        // 8. BOOTSTRAP (INSTANT PAINT, ZERO BLOCKING)
-        // ==========================================
-        function bootApp() {
-            // 1. Bind all event listeners immediately
-            bindEventListeners();
-
-            // 2. Hydrate synchronously from localStorage (or default seed names)
-            const cached = loadFromLocalStorage();
-            if (cached && cached.participants.length > 0) {
-                eventState = cached;
-            } else {
-                eventState = createDefaultState();
-                saveToLocalStorage(eventState);
-            }
-
-            // 3. Render immediately (no hanging spinner)
-            renderUI();
-
-            // 4. Optional non-blocking Firebase sync with strict 2s timeout
-            tryConnectFirebase();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', bootApp);
+        if (data.availableToDraw.length === 0 && data.totalCount > 0) {
+          el('doneArea').style.display = 'block';
         } else {
-            bootApp();
+          el('drawArea').style.display = 'block';
         }
-    </script>
+      } catch (err) {
+        el('loadingArea').style.display = 'none';
+        el('drawArea').style.display = 'block';
+        el('progressText').textContent = 'Offline / Error';
+        setMsg('mainMsg', 'Hindi maka-connect sa database. Paki-refresh.', 'error');
+      }
+    }
+
+    async function handleDraw() {
+      const picker = el('pickerSelect').value;
+      if (!picker) {
+        setMsg('mainMsg', 'Pumili muna ng pangalan mo sa dropdown.', 'error');
+        return;
+      }
+
+      const btn = el('drawBtn');
+      btn.disabled = true;
+      btn.textContent = 'Bumubunot...';
+      setMsg('mainMsg', '');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'draw', name: picker })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          setMsg('mainMsg', data.error || 'Nagka-error sa pagbunot.', 'error');
+          if (data.drawnName) {
+            el('revealFor').textContent = `${picker}, ang nabunot mo ay si:`;
+            el('revealWinner').textContent = data.drawnName;
+            el('revealBox').style.display = 'block';
+          }
+          await fetchPublicList();
+        } else {
+          el('revealFor').textContent = `${data.picker}, ang nabunot mo ay si:`;
+          el('revealWinner').textContent = data.drawnName;
+          el('revealBox').style.display = 'block';
+          setMsg('mainMsg', 'Matagumpay! Naalis na ang pangalan mo sa listahan.', 'success');
+
+          // I-update ang dropdown nang hindi tinatago ang reveal box
+          const opt = Array.from(el('pickerSelect').options).find(o => o.value === picker);
+          if (opt) opt.remove();
+          el('pickerSelect').value = '';
+        }
+      } catch (err) {
+        setMsg('mainMsg', 'Connection error. Pakisubukan ulit.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Bumunot Na!';
+      }
+    }
+
+    // Admin Modal handlers
+    function openAdmin() {
+      el('adminModal').classList.add('open');
+      setMsg('pinMsg', '');
+      setMsg('adminMsg', '');
+      if (currentPin) {
+        loadAdminList();
+      }
+    }
+
+    function closeAdmin() {
+      el('adminModal').classList.remove('open');
+    }
+
+    async function loadAdminList() {
+      setMsg('adminMsg', 'Naglo-load...');
+      try {
+        const res = await fetch(`${API_URL}?action=admin&pin=${encodeURIComponent(currentPin)}&_=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) {
+          currentPin = '';
+          el('pinGate').style.display = 'block';
+          el('adminContent').style.display = 'none';
+          setMsg('pinMsg', 'Maling PIN.', 'error');
+          return;
+        }
+
+        el('pinGate').style.display = 'none';
+        el('adminContent').style.display = 'block';
+        setMsg('adminMsg', '');
+
+        const ul = el('adminList');
+        ul.innerHTML = '';
+
+        data.participants.forEach(p => {
+          const li = document.createElement('li');
+          const info = document.createElement('div');
+          const nameDiv = document.createElement('div');
+          nameDiv.textContent = p.name;
+          nameDiv.style.fontWeight = '600';
+
+          const meta = document.createElement('div');
+          meta.className = 'p-meta' + (p.hasDrawn ? ' p-done' : '');
+          meta.textContent = p.hasDrawn
+            ? `Nakabunot → ${p.drawnName}`
+            : 'Hindi pa nakakabunot';
+
+          info.appendChild(nameDiv);
+          info.appendChild(meta);
+
+          const del = document.createElement('button');
+          del.className = 'del-btn';
+          del.textContent = 'Remove';
+          del.onclick = () => adminRemove(p.name);
+
+          li.appendChild(info);
+          li.appendChild(del);
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        setMsg('adminMsg', 'Hindi maka-connect sa server.', 'error');
+      }
+    }
+
+    async function verifyPin() {
+      const pin = el('pinInput').value.trim();
+      if (!pin) {
+        setMsg('pinMsg', 'Ilagay ang PIN.', 'error');
+        return;
+      }
+      currentPin = pin;
+      el('pinInput').value = '';
+      await loadAdminList();
+    }
+
+    async function adminAdd() {
+      const name = el('newNameInput').value.trim();
+      if (!name) return;
+      el('addNameBtn').disabled = true;
+      setMsg('adminMsg', 'Idinadagdag...');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'add', pin: currentPin, name })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setMsg('adminMsg', data.error || 'Hindi maidagdag.', 'error');
+        } else {
+          el('newNameInput').value = '';
+          setMsg('adminMsg', 'Naidagdag na!', 'success');
+          await loadAdminList();
+          await fetchPublicList();
+        }
+      } catch (err) {
+        setMsg('adminMsg', 'Error sa pag-add.', 'error');
+      } finally {
+        el('addNameBtn').disabled = false;
+      }
+    }
+
+    async function adminRemove(name) {
+      if (!confirm(`Tanggalin si "${name}" sa listahan?`)) return;
+      setMsg('adminMsg', 'Tinatanggal...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'remove', pin: currentPin, name })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          await loadAdminList();
+          await fetchPublicList();
+        } else {
+          setMsg('adminMsg', data.error || 'Hindi matanggal.', 'error');
+        }
+      } catch (err) {
+        setMsg('adminMsg', 'Error sa pagtanggal.', 'error');
+      }
+    }
+
+    async function adminReset() {
+      if (!confirm('Sigurado ka bang gusto mong i-reset ang lahat ng bunutan? Babalik ulit ang lahat ng pangalan sa dropdown.')) return;
+      setMsg('adminMsg', 'Nire-reset...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'reset', pin: currentPin })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          el('revealBox').style.display = 'none';
+          setMsg('adminMsg', 'Na-reset na ang bunutan!', 'success');
+          await loadAdminList();
+          await fetchPublicList();
+        } else {
+          setMsg('adminMsg', data.error || 'Hindi ma-reset.', 'error');
+        }
+      } catch (err) {
+        setMsg('adminMsg', 'Error sa pag-reset.', 'error');
+      }
+    }
+
+    // Bind events immediately
+    document.addEventListener('DOMContentLoaded', () => {
+      el('drawBtn').addEventListener('click', handleDraw);
+      el('refreshBtn').addEventListener('click', fetchPublicList);
+      el('adminOpenBtn').addEventListener('click', openAdmin);
+      el('adminCloseBtn').addEventListener('click', closeAdmin);
+      el('pinSubmitBtn').addEventListener('click', verifyPin);
+      el('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPin(); });
+      el('addNameBtn').addEventListener('click', adminAdd);
+      el('newNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') adminAdd(); });
+      el('adminRefreshBtn').addEventListener('click', loadAdminList);
+      el('adminResetBtn').addEventListener('click', adminReset);
+      el('adminModal').addEventListener('click', (e) => {
+        if (e.target === el('adminModal')) closeAdmin();
+      });
+
+      fetchPublicList();
+    });
+  </script>
 </body>
 </html>
